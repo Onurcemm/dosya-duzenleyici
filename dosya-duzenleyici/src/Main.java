@@ -10,8 +10,15 @@ import java.util.Locale;
 import java.nio.file.Files;
 
 public class Main {
+    static final File KAYIT = new File(System.getProperty("user.home"), ".dosya-duzenleyici/tasima-kaydi.txt");
+
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
+        File seciliKlasor = null;
+        if (args.length > 0 && args[0].equals("--bu-klasor")) {
+            seciliKlasor = new File("").getAbsoluteFile();
+            System.out.println("Klasor: " + seciliKlasor.getPath());
+        }
         String secim;
         do {
             System.out.println("1) Duzenle");
@@ -22,10 +29,10 @@ public class Main {
 
             switch (secim) {
                 case "1":
-                    duzenle(input);
+                    duzenle(input, seciliKlasor);
                     break;
                 case "2":
-                    geriAl();
+                    geriAl(seciliKlasor);
                     break;
                 case "3":
                     System.out.println("Başarıyla cikis yapıldı.");
@@ -39,7 +46,7 @@ public class Main {
     public static String uzantiBul(String ad) {
         int nokta = ad.lastIndexOf(".");
         String uzanti;
-        if (nokta == -1) {
+        if (nokta == -1 || nokta == ad.length() - 1) {
             uzanti = "Uzantısız";
         } else {
             uzanti = ad.substring(nokta + 1).toLowerCase(Locale.ROOT);
@@ -47,28 +54,80 @@ public class Main {
         return uzanti;
     }
 
-    // Uzantiya gore dosyanin gidecegi klasorun adini verir
     public static String klasorBul(String uzanti) {
         switch (uzanti) {
             case "jpg":
             case "jpeg":
             case "png":
             case "gif":
+            case "heic":
+            case "webp":
+            case "svg":
+            case "bmp":
+            case "tiff":
                 return "Resimler";
             case "pdf":
             case "docx":
             case "txt":
+            case "doc":
+            case "xls":
+            case "xlsx":
+            case "ppt":
+            case "pptx":
+            case "csv":
+            case "rtf":
+            case "md":
                 return "Belgeler";
             case "zip":
             case "rar":
+            case "7z":
+            case "tar":
+            case "gz":
                 return "Arsivler";
+            case "mp3":
+            case "wav":
+            case "m4a":
+            case "flac":
+                return "Muzikler";
+            case "mp4":
+            case "mov":
+            case "mkv":
+            case "avi":
+                return "Videolar";
+            case "dmg":
+            case "pkg":
+            case "exe":
+            case "msi":
+                return "Kurulumlar";
+            case "java":
+            case "py":
+            case "js":
+            case "html":
+            case "css":
+            case "json":
+            case "xml":
+                return "Kodlar";
+            case "crdownload":
+            case "part":
+            case "tmp":
+            case "lnk":
+                return null;
             default:
-                return uzanti;
+                return "Diger";
         }
     }
 
+
+    public static boolean tasinabilir(File dosya) {
+        if (!dosya.isFile() || dosya.isHidden()) {
+            return false;
+        }
+        return klasorBul(uzantiBul(dosya.getName())) != null;
+    }
+
     public static void kayitYaz(String satir) {
-        try (BufferedWriter yazici = new BufferedWriter(new FileWriter("tasima-kaydi.txt", true))) {
+        KAYIT.getParentFile().mkdirs();
+        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(KAYIT, true))) {
             yazici.write(satir);
             yazici.newLine();
         } catch (IOException e) {
@@ -76,9 +135,16 @@ public class Main {
         }
     }
 
-    public static void geriAl() {
-        ArrayList<String> kalanlar = new ArrayList<>(); // geri alinamayan kayitlar
-        try (BufferedReader okuyucu = new BufferedReader(new FileReader("tasima-kaydi.txt"))) {
+    public static void geriAl(File seciliKlasor) {
+        if (!KAYIT.exists()) {
+            System.out.println("Geri alinacak kayit yok.");
+            return;
+        }
+        int geriAlinan = 0;
+        int alinamayan = 0;
+        ArrayList<String> kalanlar = new ArrayList<>();
+        ArrayList<File> acilanKlasorler = new ArrayList<>();
+        try (BufferedReader okuyucu = new BufferedReader(new FileReader(KAYIT))) {
             String satir;
             while ((satir = okuyucu.readLine()) != null) {
                 String[] parcalar = satir.split(" -> ");
@@ -87,16 +153,28 @@ public class Main {
                     kalanlar.add(satir);
                     continue;
                 }
-                System.out.println("Eski: " + parcalar[0] + " | Yeni: " + parcalar[1]);
                 File eskiDosya = new File(parcalar[0]);
                 File yeniDosya = new File(parcalar[1]);
+                if (seciliKlasor != null && !seciliKlasor.equals(eskiDosya.getParentFile())) {
+                    kalanlar.add(satir);
+                    continue;
+                }
+
+                File hedefKlasor = yeniDosya.getParentFile();
+                String klasorAdi = klasorBul(uzantiBul(yeniDosya.getName()));
+                if (hedefKlasor != null && hedefKlasor.getName().equals(klasorAdi)
+                        && !acilanKlasorler.contains(hedefKlasor)) {
+                    acilanKlasorler.add(hedefKlasor);
+                }
                 try {
                     Files.move(yeniDosya.toPath(), eskiDosya.toPath());
                     System.out.println("Dosya geri alindi: " + eskiDosya.getName());
+                    geriAlinan++;
                 } catch (IOException e) {
-                    // Bir dosya tasinamazsa digerlerine devam et, kaydini sakla
+
                     System.out.println("Geri alinamadi: " + eskiDosya.getName() + " (" + e.getMessage() + ")");
                     kalanlar.add(satir);
+                    alinamayan++;
                 }
             }
         } catch (IOException e) {
@@ -105,7 +183,7 @@ public class Main {
         }
 
         try {
-            Files.delete(new File("tasima-kaydi.txt").toPath());
+            Files.delete(KAYIT.toPath());
         } catch (IOException e) {
             System.out.println("Kayit silinemedi: " + e.getMessage());
             return;
@@ -113,22 +191,34 @@ public class Main {
         for (String kalan : kalanlar) {
             kayitYaz(kalan);
         }
+        bosKlasorleriSil(acilanKlasorler);
 
-        if (kalanlar.isEmpty()) {
-            System.out.println("Geri alma tamamlandi.");
-        } else {
-            System.out.println(kalanlar.size() + " dosya geri alinamadi, kayitlari saklandi.");
+        System.out.println(geriAlinan + " dosya geri alindi.");
+        if (alinamayan > 0) {
+            System.out.println(alinamayan + " dosya geri alinamadi, kayitlari saklandi.");
         }
     }
 
-    public static void duzenle(Scanner input) {
-        System.out.print("Klasor yolu: ");
-        String yol = input.nextLine();
-        if (yol.isBlank()) {
-            System.out.println("Gecersiz giris!");
-            return;
+    public static void bosKlasorleriSil(ArrayList<File> klasorler) {
+        for (File klasor : klasorler) {
+            String[] icindekiler = klasor.list();
+            if (icindekiler != null && icindekiler.length == 0 && klasor.delete()) {
+                System.out.println("Bos klasor silindi: " + klasor.getName());
+            }
         }
-        File klasor = new File(yol);
+    }
+
+    public static void duzenle(Scanner input, File seciliKlasor) {
+        File klasor = seciliKlasor;
+        if (klasor == null) {
+            System.out.print("Klasor yolu: ");
+            String yol = input.nextLine();
+            if (yol.isBlank()) {
+                System.out.println("Gecersiz giris!");
+                return;
+            }
+            klasor = new File(yol).getAbsoluteFile();
+        }
         File[] dosyalar = klasor.listFiles();
         if (dosyalar == null) {
             System.out.println("Bu klasor bulunmamakta.");
@@ -136,7 +226,7 @@ public class Main {
         }
         int adet = 0;
         for (File dosya : dosyalar) {
-            if (dosya.isFile()) {
+            if (tasinabilir(dosya)) {
                 adet++;
             }
         }
@@ -152,7 +242,7 @@ public class Main {
             return;
         }
         for (File dosya : dosyalar) {
-            if (!dosya.isFile()) {
+            if (!tasinabilir(dosya)) {
                 continue;
             }
             String ad = dosya.getName();
