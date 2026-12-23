@@ -98,6 +98,7 @@ public class Main {
             case "pkg":
             case "exe":
             case "msi":
+            case "app":
                 return "Kurulumlar";
             case "java":
             case "py":
@@ -119,10 +120,20 @@ public class Main {
 
 
     public static boolean tasinabilir(File dosya) {
-        if (!dosya.isFile() || dosya.isHidden()) {
+        if(dosya.isHidden()){
             return false;
         }
-        return klasorBul(uzantiBul(dosya.getName())) != null;
+        String uzanti = uzantiBul(dosya.getName());
+        if(dosya.isDirectory() && !uzanti.equals("app")){
+            return false;
+        }
+        if(dosya.getName().equals("Dosya Duzenleyicisi.app")){
+            return false;
+        }
+        if (uzanti.equals("app") && dosya.getParentFile().getName().equals("Applications")) {
+            return false;
+        }
+        return klasorBul(uzanti) != null;
     }
 
     public static void kayitYaz(String satir) {
@@ -207,7 +218,23 @@ public class Main {
             }
         }
     }
+    public static File bosDosyaBul(File hedefKlasor, String ad){
+        File aday = new File(hedefKlasor, ad);
+        int nokta = ad.lastIndexOf(".");
+        String govde = ad;
+        String son = "";
+        if(nokta != -1){
+            govde = ad.substring(0,nokta);
+            son = ad.substring(nokta);
+        }
+        int sayi = 1;
+        while(aday.exists()){
+            aday = new File(hedefKlasor,govde + " (" + sayi + ")" + son);
+            sayi++;
+        }
+        return aday;
 
+    }
     public static void duzenle(Scanner input, File seciliKlasor) {
         File klasor = seciliKlasor;
         if (klasor == null) {
@@ -252,7 +279,7 @@ public class Main {
 
             File hedefKlasor = new File(klasor, klasorAdi);
             hedefKlasor.mkdirs();
-            File hedefDosya = new File(hedefKlasor, ad);
+            File hedefDosya = bosDosyaBul(hedefKlasor, ad);
 
             try {
                 Files.move(dosya.toPath(), hedefDosya.toPath());

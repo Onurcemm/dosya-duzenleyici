@@ -279,7 +279,7 @@ public class RenkliArayuz {
         int adet = 0;
         if (icindekiler != null) {
             for (File dosya : icindekiler) {
-                if (dosya.isFile() && !dosya.isHidden()) {
+                if (!dosya.isHidden() && (dosya.isFile() || Main.uzantiBul(dosya.getName()).equals("app"))){
                     adet++;
                 }
             }
