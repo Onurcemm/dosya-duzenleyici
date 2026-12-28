@@ -1,0 +1,14 @@
+# Derleme ciktilari
+out/
+*.class
+*.jar
+dosya-duzenleyici/windows/cikti/
+
+# IDE ve editor dosyalari
+.idea/
+*.iml
+.vscode/
+
+# Isletim sistemi dosyalari
+.DS_Store
+Thumbs.db
