@@ -10,10 +10,12 @@ import java.util.Locale;
 import java.nio.file.Files;
 
 public class Main {
+    // Kayit her zaman ayni yerde dursun: program nereden acilirsa acilsin geri alma calisir
     static final File KAYIT = new File(System.getProperty("user.home"), ".dosya-duzenleyici/tasima-kaydi.txt");
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
+        // Sag tik menusunden acilinca program secilen klasorun icinde baslar
         File seciliKlasor = null;
         if (args.length > 0 && args[0].equals("--bu-klasor")) {
             seciliKlasor = new File("").getAbsoluteFile();
@@ -54,6 +56,7 @@ public class Main {
         return uzanti;
     }
 
+    // Uzantiya gore dosyanin gidecegi klasorun adini verir, tanimadigi uzantida Diger, dokunulmayacaklarda null dondurur
     public static String klasorBul(String uzanti) {
         switch (uzanti) {
             case "jpg":
@@ -112,13 +115,15 @@ public class Main {
             case "part":
             case "tmp":
             case "lnk":
+            case "url":
                 return null;
             default:
                 return "Diger";
         }
     }
 
-
+    // Gizli dosyalar ve klasorBul'un null dondurdugu turler (yarim inenler gibi) yerinde kalir
+    // Klasorlerden sadece .app tasinir; programin kendisi ve Applications icindeki uygulamalar yerinde kalir
     public static boolean tasinabilir(File dosya) {
         if(dosya.isHidden()){
             return false;
@@ -146,6 +151,7 @@ public class Main {
         }
     }
 
+    // seciliKlasor null degilse sadece o klasorun tasimalari geri alinir
     public static void geriAl(File seciliKlasor) {
         if (!KAYIT.exists()) {
             System.out.println("Geri alinacak kayit yok.");
@@ -153,8 +159,8 @@ public class Main {
         }
         int geriAlinan = 0;
         int alinamayan = 0;
-        ArrayList<String> kalanlar = new ArrayList<>();
-        ArrayList<File> acilanKlasorler = new ArrayList<>();
+        ArrayList<String> kalanlar = new ArrayList<>(); // geri alinamayan kayitlar
+        ArrayList<File> acilanKlasorler = new ArrayList<>(); // bosalirsa silinecek klasorler
         try (BufferedReader okuyucu = new BufferedReader(new FileReader(KAYIT))) {
             String satir;
             while ((satir = okuyucu.readLine()) != null) {
@@ -167,10 +173,10 @@ public class Main {
                 File eskiDosya = new File(parcalar[0]);
                 File yeniDosya = new File(parcalar[1]);
                 if (seciliKlasor != null && !seciliKlasor.equals(eskiDosya.getParentFile())) {
-                    kalanlar.add(satir);
+                    kalanlar.add(satir); // baska klasorun kaydi, dokunma
                     continue;
                 }
-
+                // Sadece programin kendi klasorleri (Resimler gibi) silinmeye aday olur
                 File hedefKlasor = yeniDosya.getParentFile();
                 String klasorAdi = klasorBul(uzantiBul(yeniDosya.getName()));
                 if (hedefKlasor != null && hedefKlasor.getName().equals(klasorAdi)
@@ -182,7 +188,7 @@ public class Main {
                     System.out.println("Dosya geri alindi: " + eskiDosya.getName());
                     geriAlinan++;
                 } catch (IOException e) {
-
+                    // Bir dosya tasinamazsa digerlerine devam et, kaydini sakla
                     System.out.println("Geri alinamadi: " + eskiDosya.getName() + " (" + e.getMessage() + ")");
                     kalanlar.add(satir);
                     alinamayan++;
@@ -210,6 +216,7 @@ public class Main {
         }
     }
 
+    // Icinde herhangi bir sey (gizli dosya bile) olan klasore dokunmaz
     public static void bosKlasorleriSil(ArrayList<File> klasorler) {
         for (File klasor : klasorler) {
             String[] icindekiler = klasor.list();
@@ -218,6 +225,8 @@ public class Main {
             }
         }
     }
+
+    // Hedefte ayni isimli dosya varsa foto (1).jpg, foto (2).jpg diye bos bir ad bulur
     public static File bosDosyaBul(File hedefKlasor, String ad){
         File aday = new File(hedefKlasor, ad);
         int nokta = ad.lastIndexOf(".");
@@ -235,6 +244,7 @@ public class Main {
         return aday;
 
     }
+
     public static void duzenle(Scanner input, File seciliKlasor) {
         File klasor = seciliKlasor;
         if (klasor == null) {
