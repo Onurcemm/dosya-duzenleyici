@@ -7,6 +7,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Locale;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 public class Main {
@@ -143,7 +144,7 @@ public class Main {
 
     public static void kayitYaz(String satir) {
         KAYIT.getParentFile().mkdirs();
-        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(KAYIT, true))) {
+        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(KAYIT, StandardCharsets.UTF_8, true))) {
             yazici.write(satir);
             yazici.newLine();
         } catch (IOException e) {
@@ -161,7 +162,7 @@ public class Main {
         int alinamayan = 0;
         ArrayList<String> kalanlar = new ArrayList<>(); // geri alinamayan kayitlar
         ArrayList<File> acilanKlasorler = new ArrayList<>(); // bosalirsa silinecek klasorler
-        try (BufferedReader okuyucu = new BufferedReader(new FileReader(KAYIT))) {
+        try (BufferedReader okuyucu = new BufferedReader(new FileReader(KAYIT, StandardCharsets.UTF_8))) {
             String satir;
             while ((satir = okuyucu.readLine()) != null) {
                 String[] parcalar = satir.split(" -> ");

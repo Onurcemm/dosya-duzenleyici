@@ -34,7 +34,7 @@ Dağınık bir klasördeki dosyaları türüne göre klasörlere ayıran, Java i
 
 ## İndir ve aç
 
-**Java kurmana gerek yok**, uygulama ihtiyacı olan her şeyi içinde taşıyor. [Son sürüm sayfasından](../../releases/latest) bilgisayarına uygun dosyayı indir:
+**Java kurmana gerek yok**, uygulama ihtiyacı olan her şeyi içinde taşıyor. [Son sürüm sayfasından](https://github.com/Onurcemm/dosya-duzenleyici/releases/latest) bilgisayarına uygun dosyayı indir:
 
 | Bilgisayar | Dosya |
 |---|---|

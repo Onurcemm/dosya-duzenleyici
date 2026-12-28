@@ -35,6 +35,14 @@ jobs:
 
       - name: Derle
         run: |
+          SURUM="1.0"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ADAY="${GITHUB_REF#refs/tags/v}"
+            if [[ "$ADAY" =~ ^[1-9][0-9]*(\.[0-9]+){0,2}$ ]]; then
+              SURUM="$ADAY"
+            fi
+          fi
+          echo "SURUM=$SURUM" >> "$GITHUB_ENV"
           mkdir -p out/girdi
           javac --release 11 -encoding UTF-8 -d out/sinif dosya-duzenleyici/src/*.java
           jar --create --file out/girdi/dosya-duzenleyici.jar --main-class RenkliArayuz -C out/sinif .
@@ -42,7 +50,7 @@ jobs:
       - name: Windows uygulamasi
         if: runner.os == 'Windows'
         run: |
-          jpackage --type app-image --name "Dosya Duzenleyici" --app-version 1.0 \
+          jpackage --type app-image --name "Dosya Duzenleyici" --app-version "$SURUM" \
             --input out/girdi --main-jar dosya-duzenleyici.jar --main-class RenkliArayuz \
             --add-modules java.desktop --java-options -Dfile.encoding=UTF-8 \
             --icon dosya-duzenleyici/windows/simge.ico --dest out/uygulama
@@ -53,9 +61,10 @@ jobs:
       - name: Mac uygulamasi
         if: runner.os == 'macOS'
         run: |
-          jpackage --type app-image --name "Dosya Duzenleyicisi" --app-version 1.0 \
+          jpackage --type app-image --name "Dosya Duzenleyicisi" --app-version "$SURUM" \
             --input out/girdi --main-jar dosya-duzenleyici.jar --main-class RenkliArayuz \
             --add-modules java.desktop --java-options -Dfile.encoding=UTF-8 \
+            --icon dosya-duzenleyici/mac/simge.icns \
             --mac-package-identifier dosya.duzenleyici.renkli --dest out/uygulama
           codesign --force --deep --sign - "out/uygulama/Dosya Duzenleyicisi.app"
           codesign --verify --deep --strict "out/uygulama/Dosya Duzenleyicisi.app"
